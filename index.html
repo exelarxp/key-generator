@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>𝑬𝒙𝒆𝒍𝒂𝒓 𝑪𝒐𝒎𝒎𝒖𝒏𝒊𝒕𝒚</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* الأنماط الأصلية - لم يتم المساس بها */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #0a0c0f 0%, #1a1e24 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            position: relative;
+        }
+        
+        .card {
+            background: rgba(10, 12, 17, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 40px;
+            padding: 30px 25px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 215, 0, 0.15) inset;
+            text-align: center;
+        }
+        
+        .title {
+            font-size: 2.4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            line-height: 1.1;
+        }
+        
+        .subtitle {
+            color: #9b9fab;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+        
+        .key-box {
+            background: #0f1117;
+            border-radius: 16px;
+            padding: 18px 12px;
+            margin-bottom: 25px;
+            border: 1px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+            font-family: 'Courier New', monospace;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #ffd700;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+        
+        .timer-label {
+            color: #ffd700;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+        
+        .timer-display {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffd700;
+            line-height: 1.2;
+            margin-bottom: 5px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .timer-sub {
+            color: #6f7380;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border: none;
+            border-radius: 50px;
+            color: #0a0c0f;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 0 #b8860b, 0 10px 25px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #b8860b, 0 10px 25px rgba(0,0,0,0.5);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            transform: none;
+            box-shadow: 0 8px 0 #b8860b;
+        }
+        
+        .btn-generate {
+            margin-bottom: 15px;
+        }
+        
+        .btn-copy {
+            margin-top: 10px;
+            flex-direction: row-reverse;
+        }
+        
+        .btn-telegram {
+            margin-top: 10px;
+            flex-direction: row-reverse;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1f2128;
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* ===== أنماط النوافذ المنبثقة ===== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay-card {
+            background: #0f1117;
+            border: 2px solid #ffd700;
+            border-radius: 30px;
+            padding: 30px 25px;
+            max-width: 350px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        /* تنسيق خاص لنافذة الرفض */
+        .overlay-card.denied {
+            border-color: #ff4444;
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.3);
+        }
+
+        .overlay-card.denied h2 {
+            color: #ff4444;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .overlay-card h2 {
+            color: #ffd700;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .overlay-card p {
+            color: #e0e0e0;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .overlay-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .overlay-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .overlay-btn.join {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            color: #0a0c0f;
+            box-shadow: 0 4px 0 #b8860b;
+        }
+
+        .overlay-btn.join:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .overlay-btn.ok {
+            background: #2a2e3a;
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+
+        .overlay-btn.ok:hover {
+            background: #3a3f4d;
+        }
+
+        /* أزرار نافذة الرفض */
+        .overlay-btn.channel {
+            background: #ff4444;
+            color: white;
+            box-shadow: 0 4px 0 #aa2222;
+        }
+
+        .overlay-btn.channel:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- نافذة Join Us (تظهر دائماً عند تحميل الصفحة للجميع) -->
+    <div class="overlay" id="telegramOverlay">
+        <div class="overlay-card">
+            <h2>Join Telegram 📢</h2>
+            <p>Please Join Our Telegram Channel For Latest Update</p>
+            <div class="overlay-buttons">
+                <button class="overlay-btn join" id="joinTelegramBtn">Join Telegram</button>
+                <button class="overlay-btn ok" id="closeOverlayBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة Access Denied (تظهر فقط في حالة الرفض) -->
+    <div class="overlay hidden" id="deniedOverlay">
+        <div class="overlay-card denied">
+            <h2>Access Denied ⛔</h2>
+            <p id="deniedMessage">You must come from an authorized Link.</p>
+            <div class="overlay-buttons">
+                <button class="overlay-btn channel" id="goToChannelBtn">Go to Channel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="title">𝑬𝒙𝒆𝒍𝒂𝒓 𝑪𝒐𝒎𝒎𝒖𝒏𝒊𝒕𝒚</div>
+        <div class="subtitle">Daily Key For Each User</div>
+        
+        <div class="key-box" id="keyDisplay">EXELAR - READY</div>
+        
+        <div class="timer-label">TIME LEFT</div>
+        <div class="timer-display" id="timerDisplay">00h 00m 00s</div>
+        <div class="timer-sub">YOU CAN GENERATE NEW KEY AFTER</div>
+        
+        <!-- زر GENERATE KEY -->
+        <button class="btn-primary btn-generate" id="generateBtn">
+            GENERATE KEY
+        </button>
+        
+        <!-- زر COPY KEY -->
+        <button class="btn-primary btn-copy" id="copyBtn">
+            <i class="fas fa-copy"></i> COPY KEY
+        </button>
+        
+        <!-- زر التيليجرام -->
+        <button class="btn-primary btn-telegram" id="telegramBtn">
+            <i class="fab fa-telegram"></i> Exelar Community
+        </button>
+    </div>
+    
+    <div class="toast" id="toast">✅ KEY COPIED!</div>
+
+    <script>
+        // =============================================
+        // إعداد المتغيرات العامة
+        // =============================================
+        const allowedReferrers = ['t.me', 'xdabo.com'];
+        const redirectUrl = 'https://t.me/Ex8pro';
+
+        // =============================================
+        // دالة التحقق من المصدر (تُستدعى عند الضغط على OK)
+        // =============================================
+        function checkReferrerAndProceed() {
+            const referrer = document.referrer || '';
+            
+            // إذا كان المرجع فارغاً أو غير مسموح به
+            if (referrer === '') {
+                showDeniedOverlay('You must come from an authorized advertisement.');
+                return false;
+            }
+            
+            const isAllowed = allowedReferrers.some(domain => referrer.includes(domain));
+            if (!isAllowed) {
+                showDeniedOverlay(`Unauthorized referrer: ${referrer}`);
+                return false;
+            }
+            
+            // إذا كان مصرحاً، نستمر كالمعتاد
+            return true;
+        }
+
+        // =============================================
+        // دالة إظهار نافذة الرفض
+        // =============================================
+        function showDeniedOverlay(message) {
+            // إخفاء نافذة Join Us
+            const telegramOverlay = document.getElementById('telegramOverlay');
+            telegramOverlay.classList.add('hidden');
+            
+            // إظهار نافذة الرفض
+            const deniedOverlay = document.getElementById('deniedOverlay');
+            const deniedMessage = document.getElementById('deniedMessage');
+            deniedMessage.textContent = message;
+            deniedOverlay.classList.remove('hidden');
+            
+            // تعطيل جميع الأزرار الرئيسية
+            document.querySelectorAll('.btn-primary').forEach(btn => {
+                btn.disabled = true;
+            });
+        }
+
+        // =============================================
+        // معالجة طلبات API من التطبيق (كما هي)
+        // =============================================
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const apiKey = urlParams.get('api_key');
+            const checkMode = urlParams.get('check');
+
+            if (checkMode === 'true' && apiKey) {
+                validateKeyForApp(apiKey);
+                return;
+            }
+        })();
+
+        async function validateKeyForApp(key) {
+            try {
+                const FIREBASE_URL = 'https://shark-d6586-default-rtdb.firebaseio.com';
+                const response = await fetch(`${FIREBASE_URL}/ValidKeys/${key}.json`);
+                const data = await response.json();
+                let result = data ? 'valid' : 'invalid';
+                document.write(result);
+                document.close();
+            } catch (error) {
+                console.error('API Error:', error);
+                document.write('invalid');
+                document.close();
+            }
+        }
+
+        // =============================================
+        // الكود الرئيسي المحسّن (بدون تغيير)
+        // =============================================
+        const FIREBASE_URL = 'https://shark-d6586-default-rtdb.firebaseio.com';
+        const COOLDOWN_TIME = 24 * 60 * 60 * 1000; // 24 ساعة
+        
+        let timerInterval = null;
+        let DEVICE_ID = null;
+        let memoryStorage = {};
+
+        function safeLocalStorage() {
+            try {
+                const test = '__test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return localStorage;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        const storage = safeLocalStorage();
+
+        function getDeviceId() {
+            if (DEVICE_ID) return DEVICE_ID;
+            
+            if (storage) {
+                try {
+                    let deviceId = storage.getItem('shark_device_uuid');
+                    if (!deviceId) {
+                        deviceId = 'DEV_' + Date.now() + '_' + Math.random().toString(36).substring(2, 15);
+                        storage.setItem('shark_device_uuid', deviceId);
+                    }
+                    DEVICE_ID = deviceId;
+                    return deviceId;
+                } catch (e) {
+                    console.warn('localStorage read/write failed, using fallback');
+                }
+            }
+            
+            if (!memoryStorage.deviceId) {
+                memoryStorage.deviceId = 'DEV_MEM_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+            }
+            DEVICE_ID = memoryStorage.deviceId;
+            return DEVICE_ID;
+        }
+
+        function saveToLocalStorage(deviceId, data) {
+            if (storage) {
+                try {
+                    const key = `sharkengine_data_${deviceId}`;
+                    if (data === null) {
+                        storage.removeItem(key);
+                    } else {
+                        storage.setItem(key, JSON.stringify(data));
+                    }
+                } catch (e) {
+                    console.warn('Failed to save to localStorage');
+                    if (data === null) {
+                        delete memoryStorage[deviceId];
+                    } else {
+                        memoryStorage[deviceId] = data;
+                    }
+                }
+            } else {
+                if (data === null) {
+                    delete memoryStorage[deviceId];
+                } else {
+                    memoryStorage[deviceId] = data;
+                }
+            }
+        }
+
+        function loadFromLocalStorage(deviceId) {
+            if (storage) {
+                try {
+                    const key = `sharkengine_data_${deviceId}`;
+                    const saved = storage.getItem(key);
+                    if (saved) {
+                        return JSON.parse(saved);
+                    }
+                } catch (e) {
+                    console.warn('Failed to load from localStorage');
+                }
+            }
+            return memoryStorage[deviceId] || null;
+        }
+
+        function formatRemainingTime(ms) {
+            if (ms <= 0) return '00h 00m 00s';
+            const hours = Math.floor(ms / 3600000);
+            const minutes = Math.floor((ms % 3600000) / 60000);
+            const seconds = Math.floor((ms % 60000) / 1000);
+            return `${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+        }
+
+        async function getRemainingTime(deviceId) {
+            const savedData = loadFromLocalStorage(deviceId);
+            let lastTimestamp = savedData ? savedData.timestamp : null;
+            
+            if (!lastTimestamp && deviceId) {
+                try {
+                    const deviceResponse = await fetch(`${FIREBASE_URL}/DeviceKeys/${deviceId}.json`);
+                    const deviceData = await deviceResponse.json();
+                    if (deviceData && deviceData.timestamp) {
+                        lastTimestamp = deviceData.timestamp;
+                        saveToLocalStorage(deviceId, {
+                            key: deviceData.key,
+                            timestamp: deviceData.timestamp
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error fetching device timestamp:', error);
+                }
+            }
+            
+            if (!lastTimestamp) return 0;
+            
+            const now = Date.now();
+            const elapsed = now - lastTimestamp;
+            const remaining = COOLDOWN_TIME - elapsed;
+            
+            return remaining > 0 ? remaining : 0;
+        }
+
+        async function updateTimerDisplay() {
+            const deviceId = getDeviceId();
+            const remaining = await getRemainingTime(deviceId);
+            document.getElementById('timerDisplay').textContent = formatRemainingTime(remaining);
+        }
+
+        async function checkFirebase(deviceId) {
+            try {
+                console.log('Checking Firebase for device:', deviceId);
+                const deviceResponse = await fetch(`${FIREBASE_URL}/DeviceKeys/${deviceId}.json`);
+                const deviceData = await deviceResponse.json();
+                
+                if (deviceData && deviceData.key) {
+                    const keyResponse = await fetch(`${FIREBASE_URL}/ValidKeys/${deviceData.key}.json`);
+                    const keyData = await keyResponse.json();
+                    
+                    if (keyData) {
+                        console.log('Device has valid key:', deviceData.key);
+                        document.getElementById('keyDisplay').textContent = deviceData.key;
+                        saveToLocalStorage(deviceId, {
+                            key: deviceData.key,
+                            timestamp: deviceData.timestamp
+                        });
+                    } else {
+                        console.log('Device key is invalid, removing');
+                        await fetch(`${FIREBASE_URL}/DeviceKeys/${deviceId}.json`, {
+                            method: 'DELETE'
+                        });
+                        document.getElementById('keyDisplay').textContent = 'EXELAR - READY';
+                        saveToLocalStorage(deviceId, null);
+                    }
+                } else {
+                    console.log('No device key found');
+                    document.getElementById('keyDisplay').textContent = 'EXELAR - READY';
+                }
+            } catch (error) {
+                console.error('Error checking Firebase:', error);
+                const savedData = loadFromLocalStorage(deviceId);
+                if (savedData && savedData.key) {
+                    document.getElementById('keyDisplay').textContent = savedData.key;
+                } else {
+                    document.getElementById('keyDisplay').textContent = 'EXELAR - READY';
+                }
+            }
+        }
+
+        async function start() {
+            const deviceId = getDeviceId();
+            console.log('Device ID:', deviceId);
+            
+            await checkFirebase(deviceId);
+            await updateTimerDisplay();
+            
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+        }
+
+        async function generateKey() {
+            const deviceId = getDeviceId();
+            const generateBtn = document.getElementById('generateBtn');
+            
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '⏳ GENERATING...';
+            
+            try {
+                const remaining = await getRemainingTime(deviceId);
+                
+                if (remaining > 0) {
+                    showToast('⏳ Wait for the time to end');
+                    return;
+                }
+                
+                const prefix = 'EXELAR';
+                const random = Math.random().toString(36).substring(2, 7).toUpperCase();
+                const newKey = `${prefix} - ${random}`;
+                const now = Date.now();
+                
+                const keyData = { key: newKey, timestamp: now, deviceId: deviceId };
+                const saveKeyResponse = await fetch(`${FIREBASE_URL}/ValidKeys/${newKey}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(keyData)
+                });
+                
+                if (!saveKeyResponse.ok) {
+                    throw new Error('Failed to save key to ValidKeys');
+                }
+                
+                const deviceData = { key: newKey, timestamp: now };
+                const saveDeviceResponse = await fetch(`${FIREBASE_URL}/DeviceKeys/${deviceId}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(deviceData)
+                });
+                
+                if (!saveDeviceResponse.ok) {
+                    await fetch(`${FIREBASE_URL}/ValidKeys/${newKey}.json`, {
+                        method: 'DELETE'
+                    });
+                    throw new Error('Failed to save device data');
+                }
+                
+                document.getElementById('keyDisplay').textContent = newKey;
+                saveToLocalStorage(deviceId, { key: newKey, timestamp: now });
+                
+                showToast('✅ NEW KEY GENERATED!');
+                await updateTimerDisplay();
+                
+            } catch (error) {
+                showToast('❌ ERROR: ' + error.message);
+                console.error(error);
+                
+                const savedData = loadFromLocalStorage(deviceId);
+                if (savedData && savedData.key) {
+                    document.getElementById('keyDisplay').textContent = savedData.key;
+                } else {
+                    document.getElementById('keyDisplay').textContent = 'EXELAR - READY';
+                }
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = 'GENERATE KEY';
+            }
+        }
+
+        async function copyKey() {
+            const key = document.getElementById('keyDisplay').textContent;
+            if (key && key !== 'EXELAR - READY') {
+                try {
+                    await navigator.clipboard.writeText(key);
+                    showToast('✅ KEY COPIED!');
+                } catch (err) {
+                    showToast('❌ COPY FAILED');
+                }
+            } else {
+                showToast('❌ No key to copy');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ===== التحكم في النوافذ المنبثقة (المعدل) =====
+        function setupOverlays() {
+            const telegramOverlay = document.getElementById('telegramOverlay');
+            const joinBtn = document.getElementById('joinTelegramBtn');
+            const closeBtn = document.getElementById('closeOverlayBtn');
+            const deniedOverlay = document.getElementById('deniedOverlay');
+            const goToChannelBtn = document.getElementById('goToChannelBtn');
+            const telegramChannelUrl = 'https://t.me/Ex8pro';
+
+            // نافذة Join Us تظهر للجميع فور التحميل
+            telegramOverlay.classList.remove('hidden');
+
+            // زر Join Telegram يفتح الرابط دائماً (بدون تحقق)
+            joinBtn.addEventListener('click', function() {
+                window.open(telegramChannelUrl, '_blank');
+            });
+
+            // زر OK: يتحقق من المصدر أولاً
+            closeBtn.addEventListener('click', function() {
+                const isAuthorized = checkReferrerAndProceed();
+                if (isAuthorized) {
+                    // إذا كان مصرحاً، نخفي نافذة Join Us ونبدأ تشغيل الموقع
+                    telegramOverlay.classList.add('hidden');
+                    start(); // بدء تشغيل الموقع (تحديث المؤقت، الخ)
+                }
+                // إذا لم يكن مصرحاً، checkReferrerAndProceed ستظهر نافذة الرفض وتقوم بكل شيء
+            });
+
+            // زر Go to Channel في نافذة الرفض
+            goToChannelBtn.addEventListener('click', function() {
+                window.open(telegramChannelUrl, '_blank');
+            });
+        }
+
+        // ربط الأزرار الرئيسية (دون تغيير)
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const telegramBtn = document.getElementById('telegramBtn');
+            
+            if (generateBtn) generateBtn.addEventListener('click', generateKey);
+            if (copyBtn) copyBtn.addEventListener('click', copyKey);
+            if (telegramBtn) telegramBtn.addEventListener('click', function() {
+                window.open('https://t.me/Ex8pro', '_blank');
+            });
+
+            // إعداد النوافذ المنبثقة (لا نستدعي start() هنا لأننا ننتظر الضغط على OK)
+            setupOverlays();
+            
+            // ملاحظة: لن يتم بدء تشغيل الموقع (تحديث المؤقت وجلب المفاتيح) إلا بعد الضغط على OK للمصرح لهم
+        });
+
+        window.addEventListener('beforeunload', function() {
+            if (timerInterval) clearInterval(timerInterval);
+        });
+    </script>
+</body>
+</html>
